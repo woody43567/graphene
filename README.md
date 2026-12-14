@@ -23,7 +23,7 @@ The graph lives in your repo as markdown files under `.graphene/`, committed alo
 Install as a Claude Code plugin:
 
 ```
-/plugin marketplace add alexjbarnes/graphene
+/plugin marketplace add woody43567/graphene
 /plugin install graphene@graphene
 ```
 
