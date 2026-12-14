@@ -65,7 +65,8 @@ describe("search", () => {
     handleUpsertNode(repo.repoRoot, { name: "auth", type: "subsystem", summary: "Auth" });
     const result = handleSearch(repo.repoRoot, global.dir, { query: "xyznonexistent" });
     expect(result.results).toEqual([]);
-    expect(result.omitted).toBeUndefined();
+    expect(result.total).toBe(0);
+    expect(result.has_more).toBe(false);
   });
 
   it("returns results from both nodes and observations", () => {
@@ -163,18 +164,47 @@ describe("search", () => {
     expect(result.results[0].node_name).toBe("auth -> database");
   });
 
-  it("caps results at 20 and reports how many were omitted", () => {
-    for (let i = 0; i < 25; i++) {
-      handleUpsertNode(repo.repoRoot, {
-        name: `node-${String(i).padStart(2, "0")}`,
-        type: "subsystem",
-        summary: "matchme",
-      });
-    }
+  describe("pagination", () => {
+    beforeEach(() => {
+      for (let i = 0; i < 25; i++) {
+        handleUpsertNode(repo.repoRoot, {
+          name: `node-${String(i).padStart(2, "0")}`,
+          type: "subsystem",
+          summary: "matchme",
+        });
+      }
+    });
 
-    const result = handleSearch(repo.repoRoot, global.dir, { query: "matchme" });
-    expect(result.results).toHaveLength(20);
-    expect(result.omitted).toBe(5);
+    it("caps a page at 20 and reports total and has_more", () => {
+      const result = handleSearch(repo.repoRoot, global.dir, { query: "matchme" });
+      expect(result.results).toHaveLength(20);
+      expect(result.total).toBe(25);
+      expect(result.offset).toBe(0);
+      expect(result.has_more).toBe(true);
+    });
+
+    it("returns the remainder at offset 20 with has_more false", () => {
+      const first = handleSearch(repo.repoRoot, global.dir, { query: "matchme" });
+      const second = handleSearch(repo.repoRoot, global.dir, { query: "matchme", offset: 20 });
+      expect(second.results).toHaveLength(5);
+      expect(second.total).toBe(25);
+      expect(second.offset).toBe(20);
+      expect(second.has_more).toBe(false);
+      const seen = new Set([...first.results, ...second.results].map((r) => r.node_name));
+      expect(seen.size).toBe(25);
+    });
+
+    it("returns an empty page past the end", () => {
+      const result = handleSearch(repo.repoRoot, global.dir, { query: "matchme", offset: 100 });
+      expect(result.results).toEqual([]);
+      expect(result.total).toBe(25);
+      expect(result.has_more).toBe(false);
+    });
+
+    it("treats a negative or non-numeric offset as 0", () => {
+      expect(handleSearch(repo.repoRoot, global.dir, { query: "matchme", offset: -5 }).offset).toBe(0);
+      expect(handleSearch(repo.repoRoot, global.dir, { query: "matchme", offset: "abc" }).offset).toBe(0);
+    });
   });
 
   it("hard-truncates snippets to 200 characters and appends an ellipsis", () => {
