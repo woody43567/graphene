@@ -15,6 +15,10 @@ function tempDir(prefix: string): string {
 }
 
 describe("serializeBundle / parseBundle", () => {
+  it("parses a CRLF bundle identically", () => {
+    expect(parseBundle(serializeBundle(FACTS).replace(/\n/g, "\r\n"))).toEqual(FACTS);
+  });
+
   const FACTS: StoredFact[] = [
     { category: "expertise", subject: "go", content: "Assume deep Go proficiency." },
     { category: "preference", subject: "communication", content: "Be terse. Skip the preamble." },

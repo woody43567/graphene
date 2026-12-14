@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { listFacts, readFact, writeFact, writeFileAtomic, validateSlug } from "./store.js";
+import { listFacts, readFact, writeFact, writeFileAtomic, validateSlug, normalizeLineEndings } from "./store.js";
 const HEADER = "# graphene globals";
 // Slug shape mirrors store.ts's SLUG_RE (lowercase letters, digits, "_", ".",
 // "-"). Requiring " / " between two slug-shaped tokens means an ordinary
@@ -30,7 +30,7 @@ export function serializeBundle(facts) {
 // only (see SECTION_RE above for why embedded "## " lines don't split a
 // section).
 export function parseBundle(text) {
-    const lines = text.split("\n");
+    const lines = normalizeLineEndings(text).split("\n");
     let i = 0;
     while (i < lines.length && lines[i].trim() === "")
         i++;

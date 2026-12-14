@@ -235,6 +235,13 @@ function splitMarker(raw: string): { content: string; id: string; source: string
   return { content: raw.slice(0, match.index), id: match[1], source: match[2] ?? null };
 }
 
+// Graph files are committed, so a Windows checkout with core.autocrlf=true
+// (or an editor that saves CRLF / adds a BOM) hands us "---\r\n". Every
+// parser normalizes first so line comparisons see plain "\n" text.
+export function normalizeLineEndings(text: string): string {
+  return text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+}
+
 function parseBody(text: string): StoredObservation[] {
   const observations: StoredObservation[] = [];
   const lines = text.split("\n");
@@ -273,7 +280,7 @@ function serializeBody(observations: StoredObservation[]): string {
 // --- node file ---
 
 export function parseNodeFile(text: string, name: string): StoredNode {
-  const lines = text.split("\n");
+  const lines = normalizeLineEndings(text).split("\n");
   if (lines[0] !== "---") {
     throw new Error(`Node file "${name}" must start with a "---" frontmatter delimiter`);
   }
@@ -303,7 +310,7 @@ export function serializeNodeFile(node: StoredNode): string {
 // --- fact file ---
 
 export function parseFactFile(text: string): StoredFact {
-  const lines = text.split("\n");
+  const lines = normalizeLineEndings(text).split("\n");
   if (lines[0] !== "---") {
     throw new Error(`Fact file must start with a "---" frontmatter delimiter`);
   }

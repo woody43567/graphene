@@ -120,6 +120,21 @@ describe("parseNodeFile / serializeNodeFile", () => {
     expect(parseNodeFile(FULL_NODE_TEXT, "chat_route")).toEqual(FULL_NODE);
   });
 
+  it("parses a CRLF checkout (core.autocrlf=true) identically", () => {
+    const crlf = FULL_NODE_TEXT.replace(/\n/g, "\r\n");
+    expect(parseNodeFile(crlf, "chat_route")).toEqual(FULL_NODE);
+  });
+
+  it("parses a file with a UTF-8 BOM", () => {
+    expect(parseNodeFile("\uFEFF" + FULL_NODE_TEXT, "chat_route")).toEqual(FULL_NODE);
+  });
+
+  it("parses mixed endings (LF observation appended to a CRLF file)", () => {
+    const mixed = FULL_NODE_TEXT.replace(/\n/g, "\r\n") + "- Appended later. <!-- id:ffff -->\n";
+    const parsed = parseNodeFile(mixed, "chat_route");
+    expect(parsed.observations.at(-1)).toEqual({ id: "ffff", content: "Appended later.", source: null });
+  });
+
   it("round-trips a minimal node (type only, no body)", () => {
     expect(parseNodeFile(serializeNodeFile(MINIMAL_NODE), MINIMAL_NODE.name)).toEqual(MINIMAL_NODE);
     expect(serializeNodeFile(parseNodeFile(MINIMAL_NODE_TEXT, "bare"))).toBe(MINIMAL_NODE_TEXT);
@@ -188,6 +203,10 @@ describe("parseFactFile / serializeFactFile", () => {
 
   it("round-trips a fact: serialize(parse(t)) === t for the canonical fixture", () => {
     expect(serializeFactFile(parseFactFile(FACT_TEXT))).toBe(FACT_TEXT);
+  });
+
+  it("parses a CRLF checkout identically", () => {
+    expect(parseFactFile(FACT_TEXT.replace(/\n/g, "\r\n"))).toEqual(FACT);
   });
 
   it("round-trips multi-paragraph content", () => {

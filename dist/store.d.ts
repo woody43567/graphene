@@ -27,6 +27,7 @@ export interface StoredFact {
 export declare function isValidSlug(s: string): boolean;
 export declare function validateSlug(s: string, label: string): void;
 export declare function observationId(content: string, existingIds: Set<string>): string;
+export declare function normalizeLineEndings(text: string): string;
 export declare function parseNodeFile(text: string, name: string): StoredNode;
 export declare function serializeNodeFile(node: StoredNode): string;
 export declare function parseFactFile(text: string): StoredFact;

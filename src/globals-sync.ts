@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { type StoredFact, listFacts, readFact, writeFact, writeFileAtomic, validateSlug } from "./store.js";
+import { type StoredFact, listFacts, readFact, writeFact, writeFileAtomic, validateSlug, normalizeLineEndings } from "./store.js";
 
 const HEADER = "# graphene globals";
 
@@ -34,7 +34,7 @@ export function serializeBundle(facts: StoredFact[]): string {
 // only (see SECTION_RE above for why embedded "## " lines don't split a
 // section).
 export function parseBundle(text: string): StoredFact[] {
-  const lines = text.split("\n");
+  const lines = normalizeLineEndings(text).split("\n");
 
   let i = 0;
   while (i < lines.length && lines[i].trim() === "") i++;
