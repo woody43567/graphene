@@ -101,12 +101,12 @@ describe("e2e: compiled server over MCP stdio", () => {
     expect(learned.node_name).toBe("auth");
 
     const readResult = await session.client.callTool({ name: "read", arguments: { name: "auth" } });
-    const node = parseResult<{ observations: Array<{ id: string; content: string }> }>(
+    const node = parseResult<{ observations: Array<{ id: string; snippet: string }> }>(
       readResult as CallToolResult
     );
     expect(node.observations).toHaveLength(1);
     expect(node.observations[0].id).toBe(learned.id);
-    expect(node.observations[0].content).toBe("Uses JWT, not sessions");
+    expect(node.observations[0].snippet).toBe("Uses JWT, not sessions");
   });
 
   it("remove_observation(node_name, id) removes it", async () => {
@@ -144,7 +144,7 @@ describe("e2e: compiled server over MCP stdio", () => {
     expect(rawText).not.toContain("secret internal detail");
   });
 
-  it("search returns bounded results with an omitted count", async () => {
+  it("search returns a bounded first page with total and has_more", async () => {
     for (let i = 0; i < 25; i++) {
       await session.client.callTool({
         name: "upsert_node",
@@ -153,9 +153,10 @@ describe("e2e: compiled server over MCP stdio", () => {
     }
 
     const searchResult = await session.client.callTool({ name: "search", arguments: { query: "findme" } });
-    const parsed = parseResult<{ results: unknown[]; omitted?: number }>(searchResult as CallToolResult);
+    const parsed = parseResult<{ results: unknown[]; total: number; has_more: boolean }>(searchResult as CallToolResult);
     expect(parsed.results).toHaveLength(20);
-    expect(parsed.omitted).toBe(5);
+    expect(parsed.total).toBe(25);
+    expect(parsed.has_more).toBe(true);
   });
 
   it("batch with an invalid edge writes nothing", async () => {
@@ -256,13 +257,13 @@ describe("e2e: multi-repo session over MCP stdio", () => {
     const node = parseResult<{
       repo: string;
       name: string;
-      observations: Array<{ id: string; content: string }>;
+      observations: Array<{ id: string; snippet: string }>;
     }>(readResult as CallToolResult);
     expect(node.repo).toBe("portal");
     expect(node.name).toBe("auth");
     expect(node.observations).toHaveLength(1);
     expect(node.observations[0].id).toBe(learned.id);
-    expect(node.observations[0].content).toBe("Uses JWT, not sessions");
+    expect(node.observations[0].snippet).toBe("Uses JWT, not sessions");
   });
 });
 
@@ -344,12 +345,12 @@ describe("e2e: legacy db migration on startup", () => {
       const node = parseResult<{
         name: string;
         summary: string;
-        observations: Array<{ content: string; source: string | null }>;
+        observations: Array<{ snippet: string; source: string | null }>;
       }>(readResult as CallToolResult);
       expect(node.name).toBe("auth");
       expect(node.summary).toBe("Legacy auth node");
       expect(node.observations).toHaveLength(1);
-      expect(node.observations[0].content).toBe("Uses JWT");
+      expect(node.observations[0].snippet).toBe("Uses JWT");
       expect(node.observations[0].source).toBe("legacy");
 
       expect(existsSync(dbPath)).toBe(false);
