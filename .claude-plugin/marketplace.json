@@ -7,11 +7,11 @@
     {
       "name": "graphene",
       "description": "Persistent context graph for AI agents with behavioral enforcement",
-      "version": "0.11.1",
+      "version": "0.11.2",
       "source": {
         "source": "url",
         "url": "https://github.com/woody43567/graphene.git",
-        "sha": "352f27d0d7108103b09e2b098bf39c4bcef04baf"
+        "sha": "ca1b7d6c6a45d256fe63e324beff05a87a020b61"
       }
     }
   ]

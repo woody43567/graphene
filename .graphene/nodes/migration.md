@@ -6,7 +6,7 @@ entry_points:
 covers:
   - src/migrate.ts
   - tests/migrate.test.ts
-last_commit: c9d9695
+last_commit: ca1b7d6
 edges:
   - to: file-store type: depends_on reason: writes migrated nodes and facts through the store
 ---
